@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Special Birthday Wish</title>
+<style>
+  body {
+    background: linear-gradient(135deg, #ffb6ea 35%, #ffe6f7 100%);
+    font-family: 'Arial', sans-serif;
+    margin: 0;
+    overflow: hidden;
+    position: relative;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  #bgPhoto {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    width: 80vw;
+    height: 100vh;
+    object-fit: cover;
+    filter: brightness(0.35);
+    transform: translate(-50%, -50%);
+    z-index: 0;
+    border-radius: 30px;
+    pointer-events: none;
+  }
+  .card {
+    background: rgba(255, 240, 246, 0.85);
+    border-radius: 22px;
+    box-shadow: 0 4px 28px #ffbee6;
+    padding: 40px;
+    max-width: 350px;
+    text-align: center;
+    margin-bottom: 25px;
+    font-size: 1.25em;
+    transition: opacity 0.5s ease;
+    opacity: 1;
+    position: relative;
+    z-index: 1;
+  }
+  #nextBtn {
+    background: #ff4da6;
+    border: none;
+    cursor: pointer;
+    width: 50px;
+    height: 50px;
+    position: relative;
+    border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+    transform: rotate(-45deg);
+    display: inline-block;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    margin-top: 30px;
+  }
+  #nextBtn::before,
+  #nextBtn::after {
+    content: "";
+    position: absolute;
+    background: #ff4da6;
+    border-radius: 50%;
+  }
+  #nextBtn::before {
+    width: 50px;
+    height: 50px;
+    top: -25px;
+    left: 0;
+  }
+  #nextBtn::after {
+    width: 50px;
+
+    height: 50px;
+    top: 0;
+    left: 25px;
+  }
+  #nextBtn:hover {
+    transform: rotate(-45deg) scale(1.15);
+    box-shadow: 0 0 15px #ff66aa;
+  }
+  #nextBtn:focus {
+    outline: none;
+  }
+  #nextBtn span {
+    transform: rotate(45deg);
+    position: relative;
+    top: 13px;
+    color: white;
+    font-weight: bold;
+    font-size: 1.3em;
+    user-select: none;
+  }
+  #heart {
+    display: none;
+    margin-top: 40px;
+    animation: heartbeat 1s infinite;
+    filter: drop-shadow(0 0 10px #ff66aa);
+    transition: filter 0.3s ease-in-out;
+    z-index: 2;
+  }
+  #heart.glow {
+    filter: drop-shadow(0 0 20px #ff1a75) drop-shadow(0 0 30px #ff3385);
+  }
+  @keyframes heartbeat {
+    0% { transform: scale(1); }
+    25% { transform: scale(1.1);}
+    40% { transform: scale(0.95);}
+    60% { transform: scale(1.1);}
+    100% { transform: scale(1);}
+  }
+  #photo {
+    max-width: 90%;
+    border-radius: 15px;
+    margin-top: 15px;
+    box-shadow: 0 8px 20px rgba(255, 77, 166, 0.4);
+    display: none;
+    z-index: 2;
+  }
+  canvas.confetti {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100vw;
+    height: 100vh;
+    pointer-events: none;
+    z-index: 1;
+  }
+</style>
+</head>
+<body>
+  <img id="bgPhoto" src="file:///C:/Users/Dell/Desktop/html/example/images/sakshigiri006-20250831-0001%20(1).jpg" alt="Background Memory Photo" />
+  <audio id="bgMusic" src="shaky.mp3" loop muted></audio>
+  <canvas class="confetti" id="confettiCanvas"></canvas>
+
+  <div class="card" id="card">
+    <div id="message">Hi! Ready for a little birthday surprise? 🎉</div>
+    <img id="photo" src="file:///C:/Users/Dell/Desktop/html/example/images/sakshi%203.jpg" alt="Special Memory Photo"/>
+    <button id="nextBtn"><span>Go</span></button>
+  </div>
+
+  <div id="heart">
+    <svg width="120" height="120" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" >
+      <path
+        d="M60 100 Q 20 65 35 40 Q 60 10 85 40 Q 100 65 60 100 Z"
+        fill="#ff4da6"
+        stroke="#d1007b"
+        stroke-width="4"
+      />
+    </svg>
+  </div>
+
+  <script>
+    // List of background images
+    const bgImages = [
+      "file:///C:/Users/Dell/Desktop/html/example/images/sakshi%207.jpg",
+      "file:///C:/Users/Dell/Desktop/html/example/images/sakshi2.jpg",
+      "file:///C:/Users/Dell/Desktop/html/example/images/sakshi.jpg" // Add more image filenames here as needed
+    ];
+
+    // Audio music setup
+    const music = document.getElementById('bgMusic');
+    music.play().catch(() => {});
+
+    // Confetti animation setup
+    const canvas = document.getElementById('confettiCanvas');
+    const ctx = canvas.getContext('2d');
+    let W = window.innerWidth;
+    let H = window.innerHeight;
+    canvas.width = W;
+    canvas.height = H;
+
+    const colors = ['#ff4da6', '#ff66aa', '#ff99cc', '#ffb3d9', '#ffccf2'];
+    const confetti = [];
+    class Confetto {
+      constructor() {
+        this.x = Math.random() * W;
+        this.y = Math.random() * H - H;
+        this.r = (Math.random() * 6) + 4;
+        this.d = (Math.random() * 15) + 5;
+        this.color = colors[Math.floor(Math.random() * colors.length)];
+        this.tilt = (Math.random() * 10) - 10;
+        this.tiltAngle = 0;
+        this.tiltAngleIncrement = 0.05 + Math.random() / 10;
+        this.speed = (Math.random() * 3) + 1;
+      }
+      draw() {
+        ctx.beginPath();
+        ctx.lineWidth = this.r / 2;
+        ctx.strokeStyle = this.color;
+        ctx.moveTo(this.x + this.tilt + this.r / 4, this.y);
+        ctx.lineTo(this.x + this.tilt, this.y + this.tilt + this.r / 4);
+        ctx.stroke();
+      }
+      update() {
+        this.tiltAngle += this.tiltAngleIncrement;
+        this.y += this.speed;
+        this.tilt = Math.sin(this.tiltAngle) * 15;
+        if(this.y > H) {
+          this.x = Math.random() * W;
+          this.y = -20;
+          this.tilt = (Math.random() * 10) - 10;
+        }
+      }
+    }
+    for(let i = 0; i < 150; i++) {
+      confetti.push(new Confetto());
+    }
+    function drawConfetti() {
+      ctx.clearRect(0, 0, W, H);
+      confetti.forEach(c => {
+        c.update();
+        c.draw();
+      });
+      requestAnimationFrame(drawConfetti);
+    }
+    drawConfetti();
+    window.addEventListener('resize', () => {
+      W = window.innerWidth;
+      H = window.innerHeight;
+      canvas.width = W;
+      canvas.height = H;
+    });
+
+    // Interactive card sequence
+    const card = document.getElementById('card');
+    const message = document.getElementById('message');
+    const photo = document.getElementById('photo');
+    const nextBtn = document.getElementById('nextBtn');
+    const heart = document.getElementById('heart');
+    const bgPhoto = document.getElementById('bgPhoto');
+    const steps = [
+      "Hey! Get ready for a little birthday surprise? 🎉",
+      "You mean so much to me, and today is all about you! 💫",
+      "One of my favorite memories with you: Our long walk under the stars that made my day special. 🌃",
+      "Here's a little special photo to remind you of us.",
+      "Wishing you endless smiles, warm hugs, and happiness on your birthday. You deserve the very best! 🌸",
+      "Here’s sending you all the love in my heart. Thank you for being you. 💖",
+      "Click to see my heart beat for you!"
+    ];
+
+    let currentStep = 0;
+    let musicUnmuted = false;
+    let bgIndex = 0;
+    photo.style.display = 'none';
+
+    nextBtn.addEventListener('click', () => {
+      // Unmute music on first click
+      if(!musicUnmuted) {
+        music.muted = false;
+        musicUnmuted = true;
+      }
+      // Change background photo on each click
+      bgIndex = (bgIndex + 1) % bgImages.length;
+      bgPhoto.src = bgImages[bgIndex];
+
+      card.style.opacity = '0';
+
+      setTimeout(() => {
+        currentStep++;
+        if(currentStep < steps.length) {
+          photo.style.display = (currentStep === 3) ? 'block' : 'none';
+          message.textContent = steps[currentStep];
+          card.style.opacity = '1';
+        } else {
+          card.style.display = 'none';
+          heart.style.display = 'block';
+          setTimeout(() => heart.classList.add('glow'), 300);
+        }
+      }, 500);
+    });
+  </script>
+</body>
+</html>
